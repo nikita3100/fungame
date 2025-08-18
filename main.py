@@ -2,13 +2,15 @@ import pygame
 
 pygame.init()
 
-screen = pygame.display.set_mode((800, 600))
-screen.fill((122, 124, 128))
+screen = pygame.display.set_mode((800, 400))
+bg = pygame.image.load('data/imgs/mountains-background-game-vector.jpg')
 pygame.display.set_caption("Dangerous Adventure")
 
 isRunning = True
 
 while isRunning:
+
+    screen.blit(bg, (0, 0))
 
     pygame.display.update()
 
