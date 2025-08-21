@@ -54,6 +54,9 @@ lose_label = label.render('Game Over!', False, (252, 3, 3))
 restart_label = label.render('Restarting?', False, (0, 255, 21))
 restart_label_rect = restart_label.get_rect(topleft=(280, 240))
 
+bullet = pygame.image.load('data/models/other/bullet.png').convert_alpha()
+bullets = []
+
 while isRunning:
 
     screen.blit(bg, (bg_x, 0))
@@ -119,6 +122,21 @@ while isRunning:
         #
         # if bg_x == -800:
         #     bg_x = 0
+
+        if bullets:
+            for (i, el) in enumerate(bullets):
+                screen.blit(bullet, (el.x, el.y))
+                el.x += 15
+
+                if el.x > 850:
+                    bullets.pop(i)
+
+                if ghost_list_in_game:
+                    for (index, g) in enumerate(ghost_list_in_game):
+                        if el.colliderect(g):
+                            ghost_list_in_game.pop(index)
+                            bullets.pop(i)
+
     else:
         bg_sound.stop()
         screen.fill((0, 0, 0))
@@ -132,6 +150,7 @@ while isRunning:
             player_x = 0
             ghost_list_in_game.clear()
             bg_sound.play()
+            bullets.clear()
 
     pygame.display.update()
 
@@ -142,6 +161,8 @@ while isRunning:
         # if the timer goes off
         if event.type == ghost_timer:
             ghost_list_in_game.append(ghost.get_rect(topleft=(850, 300)))
+        if gameplay and event.type == pygame.KEYUP and event.key == pygame.K_f:
+            bullets.append(bullet.get_rect(topleft=(player_x + 30, player_y + 10)))
 
     # number of frames per second
     clock.tick(30)
