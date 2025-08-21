@@ -4,25 +4,26 @@ clock = pygame.time.Clock()
 pygame.init()
 
 screen = pygame.display.set_mode((800, 400))
-bg = pygame.image.load('data/imgs/mountains-background-game-vector.jpg')
-player = pygame.image.load('data/models/right/5.png')
+bg = pygame.image.load('data/imgs/mountains-background-game-vector.jpg').convert_alpha()
+player = pygame.image.load('data/models/right/5.png').convert_alpha()
 pygame.display.set_caption("Dangerous Adventure")
+ghost = pygame.image.load('data/models/ghost/ghost.png').convert_alpha()
 
 
 # walking animation
 
 walk_right = [
-    pygame.image.load('data/models/right/5.png'),
-    pygame.image.load('data/models/right/6.png'),
-    pygame.image.load('data/models/right/7.png'),
-    pygame.image.load('data/models/right/8.png')
+    pygame.image.load('data/models/right/5.png').convert_alpha(),
+    pygame.image.load('data/models/right/6.png').convert_alpha(),
+    pygame.image.load('data/models/right/7.png').convert_alpha(),
+    pygame.image.load('data/models/right/8.png').convert_alpha(),
 ]
 
 walk_left = [
-    pygame.image.load('data/models/left/1.png'),
-    pygame.image.load('data/models/left/2.png'),
-    pygame.image.load('data/models/left/3.png'),
-    pygame.image.load('data/models/left/4.png'),
+    pygame.image.load('data/models/left/1.png').convert_alpha(),
+    pygame.image.load('data/models/left/2.png').convert_alpha(),
+    pygame.image.load('data/models/left/3.png').convert_alpha(),
+    pygame.image.load('data/models/left/4.png').convert_alpha(),
 ]
 
 player_anim_count = 0
@@ -30,66 +31,107 @@ player_speed = 5
 player_x = 0
 bg_x = 0
 player_y = 290
-player_jump_count = 5
+player_jump_count = 7
 isRight = True
 isJump = False
 
+# ghost timer
+ghost_timer = pygame.USEREVENT + 1
+pygame.time.set_timer(ghost_timer, 10000)
+
+ghost_list_in_game = []
 
 
 bg_sound = pygame.mixer.Sound('data/sounds/BG.mp3')
 bg_sound.set_volume(0.2)
 bg_sound.play()
 isRunning = True
+gameplay = True
+
+
+label = pygame.font.Font('data/fonts/Paper Cuts 2.ttf', 40)
+lose_label = label.render('Game Over!', False, (252, 3, 3))
+restart_label = label.render('Restarting?', False, (0, 255, 21))
+restart_label_rect = restart_label.get_rect(topleft=(280, 240))
 
 while isRunning:
 
     screen.blit(bg, (bg_x, 0))
-    screen.blit(bg, (bg_x + 800, 0))
+    # screen.blit(bg, (bg_x + 800, 0))
 
-    keys = pygame.key.get_pressed()
+    if gameplay:
 
-    if keys[pygame.K_LEFT]:
-        screen.blit(walk_left[player_anim_count], (player_x, player_y))
-        isRight = False
-    elif keys[pygame.K_RIGHT]:
-        screen.blit(walk_right[player_anim_count], (player_x, player_y))
-        isRight = True
-    else:
-        if isRight:
-            screen.blit(walk_right[0], (player_x, player_y))
+
+        # hitbox
+        player_rect = walk_left[0].get_rect(topleft=(player_x, player_y))
+
+        if ghost_list_in_game:
+            for (i, el) in enumerate(ghost_list_in_game):
+                screen.blit(ghost, el)
+                el.x -= 3
+
+                if el.x  < -20:
+                    ghost_list_in_game.pop(i)
+
+                if player_rect.colliderect(el):
+                    gameplay = False
+
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_LEFT]:
+            screen.blit(walk_left[player_anim_count], (player_x, player_y))
+            isRight = False
+        elif keys[pygame.K_RIGHT]:
+            screen.blit(walk_right[player_anim_count], (player_x, player_y))
+            isRight = True
         else:
-            screen.blit(walk_left[0], (player_x, player_y))
-    # rh the button the player pressed
-    if keys[pygame.K_LEFT] and player_x > 50:
-        player_x -= player_speed
-    elif keys[pygame.K_RIGHT] and player_x < 700:
-        player_x += player_speed
-
-    # jump
-    if not isJump:
-        if keys[pygame.K_SPACE]:
-            isJump = True
-    else:
-        if player_jump_count >= -5:
-            if player_jump_count > 0:
-                player_y -= (player_jump_count ** 2) / 2
+            if isRight:
+                screen.blit(walk_right[0], (player_x, player_y))
             else:
-                player_y += (player_jump_count ** 2) / 2
-            player_jump_count -= 1
+                screen.blit(walk_left[0], (player_x, player_y))
+        # rh the button the player pressed
+        if keys[pygame.K_LEFT] and player_x > 50:
+            player_x -= player_speed
+        elif keys[pygame.K_RIGHT] and player_x < 700:
+            player_x += player_speed
+
+        # jump
+        if not isJump:
+            if keys[pygame.K_SPACE]:
+                isJump = True
         else:
-            isJump = False
-            player_jump_count = 5
+            if player_jump_count >= -7:
+                if player_jump_count > 0:
+                    player_y -= (player_jump_count ** 2) / 2
+                else:
+                    player_y += (player_jump_count ** 2) / 2
+                player_jump_count -= 1
+            else:
+                isJump = False
+                player_jump_count = 7
 
-    if player_anim_count == 3:
-        player_anim_count = 0
+        if player_anim_count == 3:
+            player_anim_count = 0
+        else:
+            player_anim_count += 1
+
+        # bg_x -= 2
+        #
+        # if bg_x == -800:
+        #     bg_x = 0
     else:
-        player_anim_count += 1
+        bg_sound.stop()
+        screen.fill((0, 0, 0))
+        screen.blit(lose_label, (280, 180))
+        screen.blit(restart_label, (280, 240))
 
 
-    bg_x -= 2
-
-    if bg_x == -800:
-        bg_x = 0
+        mouse = pygame.mouse.get_pos()
+        if restart_label_rect.collidepoint(mouse) and pygame.mouse.get_pressed()[0]:
+            gameplay = True
+            player_x = 0
+            ghost_list_in_game.clear()
+            bg_sound.play()
 
     pygame.display.update()
 
@@ -97,6 +139,9 @@ while isRunning:
         if event.type == pygame.QUIT:
             isRunning = False
             pygame.quit()
+        # if the timer goes off
+        if event.type == ghost_timer:
+            ghost_list_in_game.append(ghost.get_rect(topleft=(850, 300)))
 
     # number of frames per second
-    clock.tick(20)
+    clock.tick(30)
