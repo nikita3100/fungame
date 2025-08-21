@@ -37,7 +37,7 @@ isJump = False
 
 # ghost timer
 ghost_timer = pygame.USEREVENT + 1
-pygame.time.set_timer(ghost_timer, 10000)
+pygame.time.set_timer(ghost_timer, 2500)
 
 ghost_list_in_game = []
 
@@ -49,7 +49,7 @@ isRunning = True
 gameplay = True
 
 
-label = pygame.font.Font('data/fonts/Paper Cuts 2.ttf', 40)
+label = pygame.font.Font('data/fonts/Paper Cuts 2.ttf', 25)
 lose_label = label.render('Game Over!', False, (252, 3, 3))
 restart_label = label.render('Restarting?', False, (0, 255, 21))
 restart_label_rect = restart_label.get_rect(topleft=(280, 240))
@@ -57,13 +57,18 @@ restart_label_rect = restart_label.get_rect(topleft=(280, 240))
 bullet = pygame.image.load('data/models/other/bullet.png').convert_alpha()
 bullets = []
 
+score = 0
+
 while isRunning:
+
+    score_label = label.render('Score: ' + str(score), False, (234, 0, 242))
 
     screen.blit(bg, (bg_x, 0))
     # screen.blit(bg, (bg_x + 800, 0))
 
     if gameplay:
 
+        screen.blit(score_label,(600, 0))
 
         # hitbox
         player_rect = walk_left[0].get_rect(topleft=(player_x, player_y))
@@ -136,6 +141,7 @@ while isRunning:
                         if el.colliderect(g):
                             ghost_list_in_game.pop(index)
                             bullets.pop(i)
+                            score += 1
 
     else:
         bg_sound.stop()
@@ -151,6 +157,7 @@ while isRunning:
             ghost_list_in_game.clear()
             bg_sound.play()
             bullets.clear()
+            score = 0
 
     pygame.display.update()
 
